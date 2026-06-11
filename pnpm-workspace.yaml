@@ -1,0 +1,28 @@
+# Minimal reproduction of an aube global-virtual-store + git-dependency bug.
+#
+# Trigger ingredients:
+#   1. enableGlobalVirtualStore: true        -> packages are symlinked from the
+#                                               shared ~/.cache/aube/virtual-store
+#   2. `request` resolved from a git source   -> a LocalSource (not a registry pkg)
+#   3. request-promise (a registry package) is forced to depend on that git
+#      `request` via packageExtensions, exactly like request-promise-core does.
+#
+# Under enableGlobalVirtualStore, aube must materialize the git `request` into the
+# shared store AND key it so that the registry dependent's sibling symlink
+# (request-promise-core/node_modules/request) points at the materialized entry.
+# Stock aube skips git/remote-tarball LocalSources during global-store
+# materialization and keys the dependent's sibling using the raw URL form, so the
+# symlink dangles and `require('request')` returns undefined:
+#
+#   TypeError: Cannot read properties of undefined (reading 'prototype')
+#     at .../request-promise-core/configure/request2.js
+enableGlobalVirtualStore: true
+blockExoticSubdeps: false
+
+catalog:
+  request: "github:request/request#3c0cddc7c8eb60b470e9519da85896ed7ee0081e"
+
+packageExtensions:
+  request-promise@*:
+    dependencies:
+      request: "github:request/request#3c0cddc7c8eb60b470e9519da85896ed7ee0081e"

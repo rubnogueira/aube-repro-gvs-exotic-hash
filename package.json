@@ -1,0 +1,14 @@
+{
+    "name": "aube-gvs-git-repro",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Minimal reproduction of an aube bug: with enableGlobalVirtualStore, a registry package that depends on a git dependency gets a dangling sibling symlink, so the git dependency resolves to undefined at runtime.",
+    "scripts": {
+      "start": "node index.js"
+    },
+    "dependencies": {
+      "request": "catalog:",
+      "request-promise": "4.2.6"
+    }
+  }
+  
